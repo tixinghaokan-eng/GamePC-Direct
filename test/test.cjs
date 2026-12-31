@@ -1,0 +1,64 @@
+require('./harness.cjs')('test',async({login,assert,p,errors,extra,install,go,target,deck,get,action,tap,set,shot,lang,out,center,event,keyEvents})=>{
+ await p.goto(target);await p.waitForSelector('#ml-api-name');await install();await p.evaluate(deck);
+ assert(await action('toggle').isHidden());assert(await get('#field').isHidden());console.log('login: no overlay');
+ await p.evaluate(()=>localStorage.setItem('mlSettings',JSON.stringify({language:'zh-CN',fps:60,bitrate:8500,videoSize:'1080p',custom:{keep:true}})));
+ login();await go(target+'&fps=45&bitrate=6000&videoSize=720p');
+ const selected=()=>p.evaluate(()=>[window.app.getStream().getStreamerSize(),window.app.getStream().settings.fps,window.app.getStream().settings.bitrate]);
+ assert.deepEqual(await selected(),[[1280,720],45,6000]);
+ await tap('toggle'); await get('#enabled').tap();
+ await shot('panel');await tap('close');await shot('play');
+ assert.deepEqual(await out(),[]);
+ const joystick=await center(get('.ctrl.stick')),mouse=await center(get('.ctrl[data-i="7"]')),space=await center(get('.ctrl[data-i="8"]'));
+ const up={x:joystick.x,y:joystick.y-46},upRight={x:joystick.x+46,y:joystick.y-46};
+ await event('Start',joystick);await event('Move',up);await event('Start',up,mouse);await event('Move',upRight,mouse);await event('End',{...mouse,id:2});await event('End');
+ const multi=keyEvents(await out());console.log('W + LMB + D',multi);
+ assert.deepEqual(multi,[['Keyboard',87,'d'],['MouseButton','L','d'],['Keyboard',68,'d'],['MouseButton','L','u'],['Keyboard',87,'u'],['Keyboard',68,'u']]);
+ await event('Start',space);await event('Cancel');
+ assert.deepEqual(keyEvents(await out()),[['Keyboard',32,'d'],['Keyboard',32,'u']]);
+ await event('Start',mouse);await p.evaluate(()=>window.dispatchEvent(new Event('blur')));await event('End');
+ assert.deepEqual(keyEvents(await out()),[['MouseButton','L','d'],['MouseButton','L','u']]);
+ console.log('release on cancel + blur OK');
+ await tap('toggle');await tap('video');await shot('video');
+ await tap('recipe2');await set('videoSize','custom');await get('#w').fill('2159');await get('#h').fill('1080');
+ await tap('save-video');assert.equal(await get('#w').getAttribute('aria-invalid'),'true');assert.equal((await lang()).fps,60);
+ await get('#w').fill('2160');await get('#fps').fill('75');await get('#bitrate').fill('14101');await set('videoCodec','h265');
+ await tap('save-video');assert.equal((await lang()).fps,75);assert.deepEqual(await selected(),[[1280,720],45,6000]);
+ await tap('toggle');
+ const reloaded=p.waitForEvent('load');await tap('reconnect');await reloaded;await go();
+ assert.deepEqual(await selected(),[[2160,1080],75,14101]);
+ assert.equal((await lang()).videoCodec,'h265');assert.equal((await lang()).custom.keep,true);
+ assert.equal(p.url(),target);console.log('video validation, save, reconnect, precedence, preserve unrelated settings OK');
+ await tap('toggle');await tap('stats');await get('#metrics').tap();await shot('stats');
+ await tap('keys');await tap('edit');await shot('editor');await tap('add');await shot('add');
+ for(const t of ['key','pad','dpad','stick','group']){
+   await tap('new-'+t);
+   if(t==='key'){await set('key0','KeyQ');await set('shape','square');await shot('property')}
+   if(t==='group'){await set('count',4);await set('key3','KeyR')}
+   await tap('set-control');if(t!=='group')await tap('add');
+ }
+ assert.equal(await get('.ctrl').count(),14); await tap('undo');assert.equal(await get('.ctrl').count(),13);await tap('redo');
+ await set('edit-layer',2);assert.equal(await get('.ctrl').count(),0);
+ await tap('add');await tap('new-key');await set('key0','KeyR');await tap('set-control');
+ const c0=await center(get('.ctrl'));
+ await event('Start',c0);await event('Move',{x:145,y:234});await event('End');
+ const c1=await center(get('.ctrl'));assert(c1.x<146&&c1.y>232);
+ await get('.ctrl').tap();await shot('editb');await set('key0','KeyB');await tap('set-control');
+ await tap('commit');assert.deepEqual(await out(),[]);
+ await get('.ctrl').tap();assert.deepEqual(keyEvents(await out()),[['Keyboard',66,'d'],['Keyboard',66,'u']]);
+ await go(target);assert.deepEqual(await center(get('.ctrl')),c1);
+ await tap('next');assert.equal(await get('.ctrl').count(),14);
+ console.log('editor and persistent layers OK');
+ await tap('toggle');await set('profile',1);await tap('close');
+ const pad=await center(get('.ctrl.pad'));
+ await event('Start',pad);await event('Move',{x:pad.x+20,y:pad.y+10});await event('End');
+ const moved=await out();assert.equal(moved[0].type,'MouseMoveRelative');assert.equal(moved[0].deltaX,40);assert.equal(moved[0].deltaY,20);
+ await get('.ctrl.pad').tap();assert.deepEqual(keyEvents(await out()),[['MouseButton','L','d'],['MouseButton','L','u']]);
+ await shot('office');
+ await p.setViewportSize({width:393,height:833});await shot('portrait');
+ await tap('toggle');await shot('vertkeys');await tap('video');await shot('vertvideo');
+ await tap('keys');await tap('edit');await shot('vertedit');
+ await tap('add');await shot('vertadd');await tap('close');await tap('commit');
+ await p.setViewportSize({width:800,height:285});
+ await tap('toggle');await tap('video');await shot('short');
+ assert.deepEqual(errors,[]);assert.deepEqual(extra,[]);console.log('ALL SCENARIOS PASSED');
+}).catch(e=>{console.error(e);process.exitCode=1});

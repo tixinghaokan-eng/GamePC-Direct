@@ -1,0 +1,91 @@
+/* Overrides are loaded only for the app's Simplified Chinese Moonlight UI. */
+html[data-gamepc-zh] body:not(.stream) {
+  padding-top: env(safe-area-inset-top, 0px);
+  -webkit-text-size-adjust:100%;
+}
+html[data-gamepc-zh] #root .top-line {
+  position:static; display:flex; justify-content:space-between; align-items:center;
+  width:auto; height:auto; flex-wrap:wrap; gap:10px; background:none;
+  padding:14px 4px 12px; border-bottom:1px solid rgba(145,209,252,.19);
+}
+html[data-gamepc-zh] #root .top-line h1 {
+  margin:0; font-size:clamp(18px,5.5vw,26px); font-weight:650; line-height:1.4;
+  letter-spacing:-.02em; white-space:nowrap; color:#f2fbff;
+}
+html[data-gamepc-zh] #root .top-line-actions,
+html[data-gamepc-zh] #root .actions-list {
+  position:static; flex:none; display:flex; gap:8px; width:auto; height:auto;
+  padding:0; align-items:center;
+}
+html[data-gamepc-zh] #root .actions-list {
+  padding:14px 4px; gap:10px; justify-content:space-between; flex-wrap:wrap;
+}
+html[data-gamepc-zh] #root button[data-zh-action],
+html[data-gamepc-zh] #root .actions-list .button-fit-content {
+  display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box;
+  padding:0 15px; margin:0; color:#d7f5ff; background:#103353!important; font:500 15px/1.35 sans-serif;
+  border:1px solid #2e607b; border-radius:11px; width:auto; min-width:62px; height:44px;
+  white-space:nowrap; box-shadow:none; text-shadow:none; text-indent:0; transform:none;
+}
+html[data-gamepc-zh] #root .top-line-actions button[data-zh-action] {
+  min-width:48px; padding:0 11px; height:40px; border-radius:10px; font-size:14px;
+}
+html[data-gamepc-zh] #root .top-line-actions button.logout-button {
+  background:transparent!important; border-color:rgba(255,185,174,.33); color:#ffc8be;
+}
+html[data-gamepc-zh] #root .actions-list button.open-settings {
+  background:#66e5d5!important; color:#032636; border-color:#66e5d5; min-width:94px; font-weight:650;
+}
+html[data-gamepc-zh] #root button[data-zh-action]:active {filter:brightness(.85)}
+html[data-gamepc-zh] #root button[data-zh-action]:disabled {opacity:.53}
+html[data-gamepc-zh] #root .settings {padding:0 5px 20px; font-size:16px}
+html[data-gamepc-zh] #root .settings h3 {
+  padding-top:15px; padding-bottom:6px; margin:12px 0 5px; color:#87ecdd; font-size:17px;
+  border-top:1px solid #bcdfff26;
+}
+html[data-gamepc-zh] #root .settings h3:first-child {padding-top:0; margin-top:0; border:0}
+html[data-gamepc-zh] #root .settings > div {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  padding:5px 0; gap:6px; min-height:40px;
+}
+html[data-gamepc-zh] #root .settings label {flex:1 1 36%; line-height:1.5; margin-right:auto}
+html[data-gamepc-zh] #root .settings select,
+html[data-gamepc-zh] #root .settings input[type=number] {
+  flex:0 1 auto; width:45%; max-width:190px; min-height:38px; font-size:16px;
+  box-sizing:border-box; padding:4px 8px; margin:0;
+}
+html[data-gamepc-zh] #root .settings input[type=range] {flex:0 0 100%; width:100%; margin:0}
+html[data-gamepc-zh] #modal-parent {box-sizing:border-box; max-width:480px; width:92%; max-height:82vh;
+  margin:min(7vh,52px) auto; padding:18px; font-size:16px; line-height:1.48; overflow-wrap:anywhere}
+html[data-gamepc-zh] #modal-parent .input-div {justify-content:space-between; gap:6px; padding:4px 0}
+html[data-gamepc-zh] #modal-parent .input-div label {flex-shrink:0}
+html[data-gamepc-zh] #modal-parent :is(input[type=text],input[type=password]) {
+  min-width:0; font-size:16px; margin:3px; padding:7px; box-sizing:border-box;
+}
+html[data-gamepc-zh] #modal-parent :is(.file-button,button) {font-size:16px; padding:8px 15px; margin:6px 8px 6px 0}
+html[data-gamepc-zh] #modal-parent .file-button {margin-right:3px}
+html[data-gamepc-zh] #sidebar-parent {
+  box-sizing:border-box; width:min(298px,calc(100vw - 51px)); max-height:calc(100vh - 50px);
+  padding:12px; overflow-y:auto; font-size:15px;
+}
+html[data-gamepc-zh] .sidebar-stream-buttons {display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:7px}
+html[data-gamepc-zh] .sidebar-stream-buttons button {
+  display:flex; align-items:center; justify-content:center; padding:5px; width:100%; min-width:0;
+  height:41px; margin:0; border-radius:10px; border:1px solid #377197; background:#10395d;
+  color:#eafaff; font-size:15px; text-shadow:none; box-shadow:none;
+}
+html[data-gamepc-zh] .sidebar-stream-buttons button:last-child {color:#ffccba; background:#402d35; border-color:#8f5650}
+html[data-gamepc-zh] .sidebar-stream > div:not(.sidebar-stream-buttons) {display:flex; justify-content:space-between; align-items:center; min-height:42px}
+html[data-gamepc-zh] .sidebar-stream label {white-space:nowrap; font-size:15px}
+html[data-gamepc-zh] .sidebar-stream select {font-size:15px; padding:6px; margin:0; width:60%; max-width:150px}
+html[data-gamepc-zh] .video-stats {font-size:clamp(11px,2.6vw,15px); line-height:1.32; overflow-wrap:anywhere; font-variant-numeric:tabular-nums}
+html[data-gamepc-zh] .notification-list {max-width:94vw; padding:0; margin:0 3vw}
+html[data-gamepc-zh] .notification-message {font-size:16px; line-height:1.55; overflow-wrap:anywhere}
+@media (max-width:360px) {
+  html[data-gamepc-zh] #root .top-line-actions {margin-left:auto}
+  html[data-gamepc-zh] #root .actions-list .button-fit-content {padding:0 10px; font-size:14px}
+}
+@media (max-height:340px) {
+  html[data-gamepc-zh] #sidebar-parent {padding:8px}
+  html[data-gamepc-zh] .sidebar-stream-buttons button {height:35px}
+}

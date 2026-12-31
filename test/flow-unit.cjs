@@ -1,0 +1,43 @@
+// Use the same functions as the packaged script. All reports below are synthetic.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const read=name=>fs.readFileSync(path.resolve(__dirname,'..','src',name+'.js'),'utf8');
+const {frameMeter,frameHint,playbackRate}=Function(read('soundTiming')+'\n'+read('frameFlow')+'\nreturn {frameMeter,frameHint,playbackRate}')();
+const point=(ms,rx=60,dec=60,ren=60)=>({id:'a',ssrc:22,codecId:'c',timestamp:ms,frameWidth:1920,frameHeight:1080,framesReceived:rx*ms/1000,framesDecoded:dec*ms/1000,framesRendered:ren*ms/1000});
+function flowFor(rx,dec,render){
+ const f=frameMeter();let last;
+ for(let n=0;n<=15;n++)last=f.push(point(1000*n,rx,dec,render));
+ return last;
+}
+let f=flowFor(23,23,23);
+assert.deepEqual(f,{ms:10000,received:23,decoded:23,rendered:23,estimated:false});
+assert.match(frameHint(f,60),/接收帧率已低于/);
+assert.match(frameHint(flowFor(60,23,23),60),/解码帧率低/);
+assert.match(frameHint(flowFor(60,60,23),60),/渲染帧率低/);
+assert.match(frameHint(flowFor(60,60,60),60),/接近目标/);
+assert.match(frameHint(flowFor(0,0,0),60),/没有收到/);
+const m=frameMeter();
+assert.equal(m.push(point(0)),null);
+assert.equal(m.push(point(800)).decoded,60);
+assert.equal(m.push(point(2200)).decoded,60);
+assert.equal(m.push(point(5200)),null);
+assert.equal(m.push({...point(6200),ssrc:55}),null);
+assert.equal(m.push(point(7200)),null);
+assert.equal(m.push({...point(8200),framesReceived:1}),null);
+assert.equal(m.push({...point(9200),codecId:'other'}),null);
+assert.equal(m.push({...point(10200),frameWidth:3168}),null);
+assert.equal(m.push(point(10100)),null);
+m.clear();
+assert.equal(m.push(point(15200)),null);
+assert.equal(m.push(null),null);
+const el={},start={el,total:90,dropped:3,time:0},end={el,total:150,dropped:6,time:1000};
+assert.equal(playbackRate(start,end),57);
+assert.equal(playbackRate(start,{...end,el:{}}),null);
+assert.equal(playbackRate(start,{...end,dropped:1}),null);
+assert.equal(playbackRate(start,{...end,total:60}),null);
+const partial=t=>({...point(t),framesRendered:undefined,framesReceived:undefined});
+m.push(partial(0),start);
+assert.deepEqual(m.push(partial(1000),end),{ms:1000,received:null,decoded:60,rendered:57,estimated:true});
+m.clear();m.push(partial(0));
+assert.deepEqual(m.push(partial(1000)),{ms:1000,received:null,decoded:60,rendered:null,estimated:false});
+assert.equal(m.push({...partial(2000),framesDecoded:undefined}).decoded,null);
+console.log('PASS frame windows, reset, missing metrics, playback fallback and stage attribution');
